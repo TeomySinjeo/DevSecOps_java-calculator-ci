@@ -1,0 +1,37 @@
+image: maven:3.9-eclipse-temurin-17
+
+stages:
+  - build
+  - test
+  - package
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+
+cache:
+  paths:
+    - .m2/repository
+
+build-job:
+  stage: build
+  script:
+    - mvn compile
+
+test-job:
+  stage: test
+  script:
+    - mvn test
+  artifacts:
+    when: always
+    reports:
+      junit: target/surefire-reports/TEST-*.xml
+
+package-job:
+  stage: package
+  script:
+    - mvn package -DskipTests
+    - java -jar target/calculator-app-1.0.jar
+  artifacts:
+    paths:
+      - target/calculator-app-1.0.jar
+    expire_in: 1 week
